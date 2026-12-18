@@ -336,6 +336,67 @@
   .rsvp .btn{ border-color:var(--blush); color:var(--blush); }
   .rsvp .btn:hover{ background:var(--blush); color:var(--olive-deep); }
 
+  /* ---------- RSVP POPUP ---------- */
+  .rsvp-open{ background:transparent; font-family:inherit; cursor:pointer; margin-top:4px; padding:14px 44px; }
+
+  .rsvp-dialog{
+    border:none; padding:0; background:var(--cream); color:var(--ink);
+    width:min(480px, calc(100% - 24px)); max-height:calc(100svh - 24px);
+    margin:auto; border-radius:4px; box-shadow:0 20px 60px rgba(38,42,26,0.45);
+    overflow-y:auto;
+  }
+  .rsvp-dialog::backdrop{ background:rgba(38,42,26,0.68); }
+  body:has(.rsvp-dialog[open]){ overflow:hidden; }
+  .rsvp-dialog [hidden]{ display:none !important; }
+
+  .rd-inner{ padding:40px 30px 34px; position:relative; }
+  .rd-close{
+    position:absolute; top:10px; right:10px; width:40px; height:40px;
+    background:none; border:none; cursor:pointer; color:var(--olive-deep);
+    font-size:26px; line-height:1; border-radius:50%;
+  }
+  .rd-close:hover{ background:var(--cream-deep); }
+  .rd-title{ font-size:28px; line-height:1.2; margin-bottom:8px; padding-right:24px; }
+  .rd-intro{ font-size:15.5px; color:var(--ink-soft); margin-bottom:22px; }
+
+  .rd-field{ margin-bottom:18px; }
+  .rd-field label, .rd-legend{
+    display:block; font-family:'Fraunces', serif; font-size:16px; color:var(--olive-deep); margin-bottom:6px;
+  }
+  .rd-hint{ display:block; font-family:'Newsreader', serif; font-style:italic; font-size:13.5px; color:var(--ink-soft); margin-top:-2px; margin-bottom:6px; }
+  .rd-field input[type="text"], .rd-field textarea{
+    width:100%; font:inherit; font-size:16px; color:var(--ink);
+    background:#FBF8F1; border:1px solid var(--hairline); border-radius:3px; padding:11px 13px;
+  }
+  .rd-field textarea{ resize:vertical; min-height:72px; }
+  .rsvp-dialog input:focus-visible, .rsvp-dialog textarea:focus-visible,
+  .rsvp-dialog button:focus-visible{ outline:2px solid var(--terracotta); outline-offset:2px; }
+
+  .rd-choices{ display:flex; flex-direction:column; gap:10px; border:none; padding:0; margin:0 0 22px; }
+  .rd-choice{
+    display:flex; align-items:center; gap:12px; padding:13px 14px; cursor:pointer;
+    border:1px solid var(--hairline); border-radius:3px; background:#FBF8F1; font-size:16px;
+  }
+  .rd-choice:has(input:checked){ border-color:var(--olive-deep); background:var(--cream-deep); }
+  .rd-choice input, .rd-check input{ accent-color:var(--olive-deep); width:18px; height:18px; flex-shrink:0; }
+
+  .rd-check{ display:flex; align-items:center; gap:12px; cursor:pointer; font-size:16px; margin-bottom:18px; }
+  .rd-plus{ padding:18px 18px 2px; margin-bottom:18px; background:var(--cream-deep); border-left:2px solid var(--gold); border-radius:3px; }
+
+  .rd-error{ color:#9A3B1C; font-size:14.5px; margin-bottom:14px; min-height:0; }
+  .rd-submit{
+    width:100%; padding:14px 22px; font:inherit; font-size:14px; letter-spacing:0.1em; text-transform:uppercase;
+    background:var(--olive-deep); color:var(--cream); border:1px solid var(--olive-deep); border-radius:100px; cursor:pointer;
+    transition:background 0.3s ease;
+  }
+  .rd-submit:hover{ background:var(--olive); }
+  .rd-submit:disabled{ opacity:0.6; cursor:default; }
+  .rd-privacy{ margin-top:14px; font-size:12.5px; color:var(--sage); text-align:center; }
+
+  .rd-done{ text-align:center; padding:12px 0 4px; }
+  .rd-done p{ font-size:16.5px; color:var(--ink-soft); margin:6px 0 24px; }
+  .rd-trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
   /* ---------- FOOTER ---------- */
   footer{ background:var(--cream-deep); text-align:center; padding:56px 0 40px; }
   .footer-crest{ width:56px; height:56px; margin:0 auto 14px; opacity:0.8; }
@@ -531,7 +592,7 @@
   <div class="wrap reveal">
     <span class="eyebrow" style="color:var(--blush)">RSVP</span>
     <h2 class="section-title">We can't wait to celebrate with you</h2>
-    <p class="lede">RSVP details are coming soon.</p>
+    <button type="button" class="btn rsvp-open" id="rsvpOpen" aria-haspopup="dialog">RSVP</button>
     <div class="rsvp-box">
       <p class="rb-title">In the meantime&hellip;</p>
       <p>if you have any questions, feel free to reach out to us directly.</p>
@@ -555,6 +616,65 @@
 </div>
   </div>
 </footer>
+
+<!-- RSVP POPUP -->
+<dialog class="rsvp-dialog" id="rsvpDialog" aria-labelledby="rdTitle">
+  <div class="rd-inner">
+    <button type="button" class="rd-close" id="rdClose" aria-label="Close">&times;</button>
+
+    <form id="rsvpForm" novalidate>
+      <h2 class="rd-title" id="rdTitle">Will you be joining us?</h2>
+      <p class="rd-intro">Please fill in one reply per person. If you're bringing a plus one, you can add them below.</p>
+
+      <fieldset class="rd-choices">
+        <legend class="rd-legend">Can you make it?</legend>
+        <label class="rd-choice"><input type="radio" name="attending" value="Yes"> Yes, I'll be there</label>
+        <label class="rd-choice"><input type="radio" name="attending" value="No"> Sorry, I can't make it</label>
+      </fieldset>
+
+      <div class="rd-field">
+        <label for="rdName">Full name</label>
+        <input type="text" id="rdName" name="name" maxlength="100" autocomplete="name" required>
+      </div>
+
+      <div id="rdAttendingOnly" hidden>
+        <div class="rd-field">
+          <label for="rdDiet">Dietary requirements</label>
+          <span class="rd-hint">Allergies, vegetarian, etc. Leave blank if none.</span>
+          <textarea id="rdDiet" name="dietary" maxlength="300"></textarea>
+        </div>
+
+        <label class="rd-check"><input type="checkbox" id="rdPlusToggle"> I'm bringing a plus one</label>
+
+        <div class="rd-plus" id="rdPlus" hidden>
+          <div class="rd-field">
+            <label for="rdPlusName">Plus one's full name</label>
+            <input type="text" id="rdPlusName" name="plusName" maxlength="100">
+          </div>
+          <div class="rd-field">
+            <label for="rdPlusDiet">Plus one's dietary requirements</label>
+            <span class="rd-hint">Allergies, vegetarian, etc. Leave blank if none.</span>
+            <textarea id="rdPlusDiet" name="plusDietary" maxlength="300"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- spam trap: real guests never see or fill this in -->
+      <div class="rd-trap" aria-hidden="true">
+        <label>Leave this empty <input type="text" id="rdWebsite" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <p class="rd-error" id="rdError" role="alert" aria-live="assertive"></p>
+      <button type="submit" class="rd-submit" id="rdSubmit">Send RSVP</button>
+    </form>
+
+    <div class="rd-done" id="rdDone" hidden>
+      <h2 class="rd-title" id="rdDoneTitle" style="padding-right:0">Thank you!</h2>
+      <p id="rdDoneText"></p>
+      <button type="button" class="rd-submit" id="rdDoneClose">Close</button>
+    </div>
+  </div>
+</dialog>
 
 <script>
   // Nav solid on scroll
@@ -600,6 +720,99 @@
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
   }, { threshold:0.15 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+// ---------- RSVP popup ----------
+// Paste your Google Apps Script web app URL here (see RSVP-SETUP.md)
+const RSVP_ENDPOINT = 'PASTE_YOUR_APPS_SCRIPT_URL_HERE';
+
+(function(){
+  const dlg = document.getElementById('rsvpDialog');
+  const form = document.getElementById('rsvpForm');
+  const done = document.getElementById('rdDone');
+  const errEl = document.getElementById('rdError');
+  const submitBtn = document.getElementById('rdSubmit');
+  const attendingOnly = document.getElementById('rdAttendingOnly');
+  const plusToggle = document.getElementById('rdPlusToggle');
+  const plusBox = document.getElementById('rdPlus');
+  const $ = id => document.getElementById(id);
+
+  function attendingValue(){
+    const r = form.querySelector('input[name="attending"]:checked');
+    return r ? r.value : '';
+  }
+  function syncVisibility(){
+    const yes = attendingValue() === 'Yes';
+    attendingOnly.hidden = !yes;
+    plusBox.hidden = !(yes && plusToggle.checked);
+  }
+
+  function openDialog(){
+    form.hidden = false; done.hidden = true; errEl.textContent = '';
+    dlg.showModal();
+  }
+  function closeDialog(){ dlg.close(); }
+
+  $('rsvpOpen').addEventListener('click', openDialog);
+  $('rdClose').addEventListener('click', closeDialog);
+  $('rdDoneClose').addEventListener('click', closeDialog);
+  // click on the dimmed backdrop closes the popup
+  dlg.addEventListener('click', e => { if (e.target === dlg) closeDialog(); });
+
+  form.addEventListener('change', syncVisibility);
+  form.addEventListener('input', () => { errEl.textContent = ''; });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    errEl.textContent = '';
+
+    const attending = attendingValue();
+    const name = $('rdName').value.trim();
+    const yes = attending === 'Yes';
+    const hasPlus = yes && plusToggle.checked;
+    const plusName = hasPlus ? $('rdPlusName').value.trim() : '';
+
+    if (!attending){ errEl.textContent = 'Please let us know if you can make it.'; return; }
+    if (!name){ errEl.textContent = 'Please enter your full name.'; $('rdName').focus(); return; }
+    if (hasPlus && !plusName){ errEl.textContent = "Please enter your plus one's full name."; $('rdPlusName').focus(); return; }
+
+    if (!RSVP_ENDPOINT || RSVP_ENDPOINT.indexOf('http') !== 0){
+      errEl.textContent = 'RSVP is not switched on yet. Please email or message us instead.';
+      return;
+    }
+
+    const payload = {
+      attending: attending,
+      name: name,
+      dietary: yes ? $('rdDiet').value.trim() : '',
+      plusOne: hasPlus ? 'Yes' : 'No',
+      plusName: plusName,
+      plusDietary: hasPlus ? $('rdPlusDiet').value.trim() : '',
+      website: $('rdWebsite').value   // spam trap, should be empty
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending\u2026';
+    try {
+      const res = await fetch(RSVP_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },  // avoids a CORS preflight
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      if (!out || out.result !== 'success') throw new Error((out && out.error) || 'Unexpected response');
+
+      $('rdDoneText').textContent = yes
+        ? "We've got your RSVP and can't wait to see you in France."
+        : "We're sorry you can't make it, and thank you for letting us know.";
+      form.hidden = true; done.hidden = false;
+      form.reset(); syncVisibility();
+    } catch (err){
+      errEl.textContent = "Sorry, that didn't go through. Please check your connection and try again, or email or message us.";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send RSVP';
+    }
+  });
+})();
 </script>
 </body>
 </html>
